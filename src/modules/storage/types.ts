@@ -3,7 +3,17 @@ import type { BlockNode } from '@/modules/core-types';
 
 export interface StorageConfig {
   workspacePath: string;
+  databaseUrl?: string;
 }
+
+export type SqlValue = string | number | null;
+
+export interface SqliteDatabaseAdapter {
+  execute(query: string, bindValues?: SqlValue[]): Promise<unknown>;
+  select<T>(query: string, bindValues?: SqlValue[]): Promise<T>;
+}
+
+export type LoadSqliteDatabase = () => Promise<SqliteDatabaseAdapter>;
 
 export interface IStorageService {
   createPage(page: Page): Promise<void>;
@@ -33,7 +43,3 @@ export class PageNotFoundError extends StorageError { constructor(id: string) { 
 export class TemplateNotFoundError extends StorageError { constructor(id: string) { super(`Template not found: ${id}`); } }
 export class AssetNotFoundError extends StorageError { constructor(id: string) { super(`Asset not found: ${id}`); } }
 export class FileOperationError extends StorageError { constructor(message: string) { super(message); } }
-
-export function createStorageService(_config: StorageConfig): IStorageService {
-  throw new Error('Not implemented');
-}

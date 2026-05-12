@@ -9,7 +9,9 @@ These notes supersede any older assumptions below until the architecture docs ar
 * Phase 2 is functionally complete: the React/Vite/Tauri scaffold builds, dependencies are installed, module directories exist, and the app opens a working editor surface.
 * Phase 3 is current. Sub-phase 1 is the active stabilization target: keep the editor mounted through `editor-core`, preserve the `BlockNode[]` contract, and harden mapper coverage.
 * BlockNote's full React UI requires `@blocknote/mantine` in this project. This is an accepted dependency, even though the original project-structure document said "No UI Library".
-* The default BlockNote slash menu is confirmed working through `@blocknote/mantine`. Custom LocalBlocks slash commands remain a later Phase 3 Sub-phase 2 decision, not a prerequisite for the basic editor surface.
+* The default BlockNote slash menu is confirmed working through `@blocknote/mantine` and covers the basic note-taking blocks in our domain model. Custom LocalBlocks slash commands are deferred until a LocalBlocks-specific block or workflow needs them.
+* BlockNote has built-in paste handling for VS Code content, files, BlockNote HTML, Markdown, HTML, and plain text. The clipboard module should start as verification/adaptation around BlockNote's default paste behavior, not a from-scratch paste pipeline.
+* Drag-and-drop reordering is deferred to stabilization/polish. It should be verified before v1, but it is not on the critical path for editor data flow, clipboard, or persistence.
 * Avoid direct BlockNote smoke-test code in `App.tsx`; the root app should mount `EditorView` from `editor-core` so module boundaries stay intact.
 
 ## Phase 0 — Product Definition & Scope Lockdown ✅
@@ -48,7 +50,7 @@ These notes supersede any older assumptions below until the architecture docs ar
 
 **Status:** In Progress
 
-**Goal:** Fully integrate BlockNote as the core editor surface and implement the three critical editor subsystems.
+**Goal:** Fully integrate BlockNote as the core editor surface, prove the `BlockNode[]` mapping, and prepare the editor for paste and persistence workflows.
 
 **Sub-phases (in order):**
 
@@ -57,22 +59,22 @@ These notes supersede any older assumptions below until the architecture docs ar
     *   Validate that our `BlockNode` type maps to BlockNote's internal block format (write a mapper).
     *   Render a static page stored in state.
 
-2.  **Slash Commands**
-    *   Implement custom slash command menu with keyboard navigation.
-    *   Hook into BlockNote's slash command extension point.
-    *   Support all block type conversions/insertions.
+2.  **Built-in Slash Menu Verification**
+    *   Keep BlockNote's built-in slash menu enabled through `@blocknote/mantine`.
+    *   Verify that it creates the basic supported blocks: paragraph, heading, bullet/numbered list, to-do, divider, quote, and code block.
+    *   Confirm created blocks map cleanly back to `BlockNode[]`.
+    *   Defer custom slash commands until the product needs LocalBlocks-specific insertions.
 
-3.  **Drag-and-Drop Block Reordering**
-    *   Enable built-in BlockNote DnD.
-    *   Ensure block parent/child structures survive moves.
+3.  **Built-in Paste Verification & Local Adapters**
+    *   Keep BlockNote's default paste handler as the baseline.
+    *   Verify paste behavior for rich HTML, Markdown/plain text, code snippets, lists, task lists, blockquotes, links, and files/images.
+    *   Use BlockNote's `pasteHandler` option only for LocalBlocks-specific gaps, such as local media import into the workspace or stricter normalization before persistence.
+    *   Defer custom HTML-to-BlockNode and Markdown parsing unless BlockNote's built-in import loses data that v1 must preserve.
 
-4.  **Clipboard Paste Pipeline**
-    *   Build the full `clipboard` module as designed:
-        *   System clipboard read (HTML + plain text) via Tauri.
-        *   Normalization & semantic repair.
-        *   HTML-to-BlockNode conversion.
-        *   Markdown fallback with pattern inference.
-    *   Hook into BlockNote's paste handler.
+4.  **Editor-to-Persistence Preparation**
+    *   Ensure `onBlocksChanged` emits stable `BlockNode[]` values for autosave.
+    *   Add a minimal in-memory page flow if needed before SQLite.
+    *   Define manual verification steps for typing, slash insertion, paste, and page load/reset behavior.
 
 ## Phase 4 — Persistence Layer
 
@@ -156,6 +158,8 @@ Use these gates to avoid drifting between phases:
 
 * Phase 2 Gate: `npm run build` passes; required dependencies are installed; all planned module folders and public API barrels exist.
 * Phase 3.1 Gate: `App.tsx` mounts `EditorView`; the editor renders a static `BlockNode[]` page from state; default slash menu works; mapper tests cover every supported `BlockNode` variant.
-* Phase 3.2 Gate: custom slash command behavior is explicitly needed, implemented through BlockNote extension points, and covered by focused tests or a manual verification checklist.
+* Phase 3.2 Gate: BlockNote's built-in slash menu is manually verified against the supported block list; mapper tests continue to pass after slash-created blocks are edited.
+* Phase 3.3 Gate: BlockNote's built-in paste behavior is manually verified for the v1 paste cases; any custom clipboard code is limited to documented gaps such as workspace media import.
+* Deferred Editor Polish Gate: drag-and-drop reordering preserves block order and nesting before v1 packaging.
 * Phase 4 Gate: storage can create, read, update, delete, and list pages; editor changes can be saved and reloaded without data loss.
 * Phase 5 Gate: sidebar can list, create, rename, delete, and switch pages through the `pages` module without direct storage access.

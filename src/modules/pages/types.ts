@@ -33,7 +33,3 @@ export class PageNotFoundError extends Error {
 export class PageValidationError extends Error {
   constructor(message: string) { super(message); this.name = 'PageValidationError'; }
 }
-
-export function createPagesService(_storage: unknown, _templates: unknown): IPagesService {
-  throw new Error('Not implemented');
-}
