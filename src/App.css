@@ -73,6 +73,26 @@ button {
   gap: 6px;
 }
 
+.title-editor {
+  margin: 0;
+}
+
+.title-editor input {
+  width: 100%;
+  height: 38px;
+  border: 1px solid #c9c8bf;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #202124;
+  font: inherit;
+  padding: 8px 10px;
+}
+
+.title-editor input:focus {
+  border-color: #75896e;
+  outline: 2px solid #dce7d6;
+}
+
 .icon-button {
   width: 32px;
   height: 34px;
@@ -89,6 +109,16 @@ button {
 .icon-button:hover {
   background: #f7f8f3;
   border-color: #8a9a84;
+}
+
+.icon-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.icon-button:disabled:hover {
+  background: #ffffff;
+  border-color: #bfc5bb;
 }
 
 .page-list {

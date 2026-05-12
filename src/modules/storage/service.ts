@@ -62,11 +62,16 @@ const schemaStatements = [
     size_bytes INTEGER NOT NULL,
     created_at INTEGER NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value_json TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
+  )`,
   'PRAGMA journal_mode = WAL',
 ];
 
 export function createStorageService(config: StorageConfig): IStorageService {
-  return createMemoryStorageService(config);
+  return createTauriSqlStorageService(config);
 }
 
 export function createMemoryStorageService(config: StorageConfig): IStorageService {

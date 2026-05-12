@@ -61,4 +61,26 @@ describe('pages service', () => {
 
     await expect(pages.createPage({ title: '   ' })).rejects.toBeInstanceOf(PageValidationError);
   });
+
+  it('lists the most recently saved page first', async () => {
+    const storage = createMemoryStorageService({ workspacePath: 'C:/workspace' });
+    const pages = createPagesService(storage);
+    const first = await pages.createPage({ title: 'First' });
+    const second = await pages.createPage({ title: 'Second' });
+
+    await pages.savePageContent(first.id, [
+      {
+        id: 'updated-first',
+        type: 'paragraph',
+        props: {
+          text: [{ text: 'Updated first' }],
+        },
+      },
+    ]);
+
+    const entries = await pages.listPages();
+
+    expect(entries[0].id).toBe(first.id);
+    expect(entries[1].id).toBe(second.id);
+  });
 });

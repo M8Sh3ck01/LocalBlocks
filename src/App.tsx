@@ -4,7 +4,7 @@ import type { IEditorAPI } from '@/modules/editor-core';
 import type { BlockNode, Page, PageId } from '@/modules/core-types';
 import { createPagesService } from '@/modules/pages';
 import type { PageEntry } from '@/modules/pages';
-import { createMemoryStorageService, createStorageService } from '@/modules/storage';
+import { createMemoryStorageService, createTauriSqlStorageService } from '@/modules/storage';
 import './App.css';
 
 const workspacePath = 'LocalBlocks';
@@ -15,12 +15,13 @@ function App() {
   const latestBlocksRef = useRef<BlockNode[] | null>(null);
   const [activePage, setActivePage] = useState<Page | null>(null);
   const [pageEntries, setPageEntries] = useState<PageEntry[]>([]);
+  const [draftTitle, setDraftTitle] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const storage = useMemo(() => {
     if (isTauriRuntime()) {
-      return createStorageService({ workspacePath });
+      return createTauriSqlStorageService({ workspacePath });
     }
 
     return createMemoryStorageService({ workspacePath });
@@ -45,6 +46,7 @@ function App() {
         setPageEntries(await pages.listPages());
         latestBlocksRef.current = page.blocks;
         setActivePage(page);
+        setDraftTitle(page.title);
       }
     }
 
@@ -122,27 +124,41 @@ function App() {
     const page = await pages.createPage({ title: `Untitled ${pageNumber}` });
     latestBlocksRef.current = page.blocks;
     setActivePage(page);
+    setDraftTitle(page.title);
     setErrorMessage(null);
   }, [flushActivePage, pageEntries.length, pages]);
 
   const handleRenamePage = useCallback(async () => {
     if (!activePage) return;
+    if (draftTitle.trim() === activePage.title) {
+      setDraftTitle(activePage.title);
+      return;
+    }
 
-    const nextTitle = window.prompt('Rename page', activePage.title);
-    if (nextTitle === null) return;
+    if (!draftTitle.trim()) {
+      setDraftTitle(activePage.title);
+      setErrorMessage('Page title cannot be empty');
+      return;
+    }
 
     try {
       await flushActivePage();
-      const renamed = await pages.updatePageTitle({ pageId: activePage.id, title: nextTitle });
+      const renamed = await pages.updatePageTitle({ pageId: activePage.id, title: draftTitle });
       setActivePage(renamed);
+      setDraftTitle(renamed.title);
       setErrorMessage(null);
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Could not rename the page');
     }
-  }, [activePage, flushActivePage, pages]);
+  }, [activePage, draftTitle, flushActivePage, pages]);
 
   const handleDeletePage = useCallback(async () => {
     if (!activePage) return;
+    if (pageEntries.length <= 1) {
+      setErrorMessage('Keep at least one page in the workspace');
+      return;
+    }
+
     if (!window.confirm(`Delete "${activePage.title}"?`)) return;
 
     try {
@@ -153,13 +169,12 @@ function App() {
 
       await pages.deletePage(activePage.id);
       const remainingPages = await pages.listPages();
-      const nextPage = remainingPages[0]
-        ? await pages.getPage(remainingPages[0].id)
-        : await pages.createPage({ title: 'Untitled' });
+      const nextPage = remainingPages[0] ? await pages.getPage(remainingPages[0].id) : null;
 
       if (nextPage) {
         latestBlocksRef.current = nextPage.blocks;
         setActivePage(nextPage);
+        setDraftTitle(nextPage.title);
         setPageEntries(await pages.listPages());
       }
 
@@ -167,7 +182,7 @@ function App() {
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Could not delete the page');
     }
-  }, [activePage, pages]);
+  }, [activePage, pageEntries.length, pages]);
 
   const handleSelectPage = useCallback(
     async (pageId: PageId) => {
@@ -183,6 +198,7 @@ function App() {
 
       latestBlocksRef.current = page.blocks;
       setActivePage(page);
+      setDraftTitle(page.title);
       setErrorMessage(null);
     },
     [activePage?.id, flushActivePage, pages, refreshPageEntries],
@@ -204,14 +220,32 @@ function App() {
             <button className="icon-button" type="button" onClick={handleCreatePage} aria-label="Create page">
               +
             </button>
-            <button className="icon-button" type="button" onClick={handleRenamePage} aria-label="Rename page">
-              T
-            </button>
-            <button className="icon-button" type="button" onClick={handleDeletePage} aria-label="Delete page">
+            <button
+              className="icon-button"
+              type="button"
+              onClick={handleDeletePage}
+              disabled={pageEntries.length <= 1}
+              aria-label="Delete page"
+            >
               -
             </button>
           </div>
         </div>
+
+        <form
+          className="title-editor"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void handleRenamePage();
+          }}
+        >
+          <input
+            aria-label="Page title"
+            value={draftTitle}
+            onChange={(event) => setDraftTitle(event.target.value)}
+            onBlur={() => void handleRenamePage()}
+          />
+        </form>
 
         <nav className="page-list">
           {pageEntries.map((page) => (

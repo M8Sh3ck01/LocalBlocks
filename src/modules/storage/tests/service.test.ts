@@ -99,6 +99,7 @@ describe('storage service', () => {
     expect(executed[0]).toContain('CREATE TABLE IF NOT EXISTS pages');
     expect(executed.some((statement) => statement.includes('CREATE TABLE IF NOT EXISTS templates'))).toBe(true);
     expect(executed.some((statement) => statement.includes('CREATE TABLE IF NOT EXISTS media_assets'))).toBe(true);
+    expect(executed.some((statement) => statement.includes('CREATE TABLE IF NOT EXISTS settings'))).toBe(true);
     expect(executed[executed.length - 1]).toContain('INSERT INTO pages');
   });
 });
