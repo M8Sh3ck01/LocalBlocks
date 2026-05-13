@@ -2,7 +2,6 @@ import type { TreeNode } from './WorkspaceTree';
 import { useAppStore } from '@/stores/useAppStore';
 import { useSidebarStore } from '../store';
 import { pagesService } from '@/lib/services';
-import { Menu } from '@mantine/core';
 import styles from './PageItem.module.css';
 
 interface Props {
@@ -78,22 +77,17 @@ export function PageItem({ node, depth }: Props) {
 
         <div className={styles.actions}>
           <button className={styles.addButton} onClick={handleCreateChild} title="Add subpage">
-            <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
-              <path d="M7 2.91666V11.0833" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-              <path d="M2.91669 7H11.0834" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M7 2.91666V11.0833" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="M2.91669 7H11.0834" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
           </button>
           
-          <Menu position="bottom-end" shadow="md" width={160} withinPortal>
-            <Menu.Target>
-              <button className={styles.menuButton} aria-label="Page actions">•••</button>
-            </Menu.Target>
-            <Menu.Dropdown>
-              <Menu.Item onClick={() => {/* Focus logic */}}>Rename</Menu.Item>
-              <Menu.Divider />
-              <Menu.Item color="red" onClick={handleDelete}>Delete</Menu.Item>
-            </Menu.Dropdown>
-          </Menu>
+          <button className={styles.deleteButton} onClick={handleDelete} title="Delete page">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M3 7H11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </button>
         </div>
       </div>
 

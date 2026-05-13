@@ -2,11 +2,11 @@ import { useEffect, useRef } from 'react';
 import { useAppStore } from '@/stores/useAppStore';
 import { pagesService } from '@/lib/services';
 import { useSidebarStore } from '@/modules/sidebar/store';
-import { EditorHeader } from './EditorHeader';
+import { EditorHeader } from '@/components/EditorHeader';
 import { EditorView } from '@/modules/editor-core/EditorView';
 import type { IEditorAPI } from '@/modules/editor-core/types';
 import type { BlockNode } from '@/modules/core-types';
-import { SparkleButton } from './SparkleButton';
+import { SparkleButton } from '@/components/SparkleButton';
 import styles from './EditorPane.module.css';
 
 export function EditorPane() {
@@ -46,7 +46,19 @@ export function EditorPane() {
   };
 
   const pageEntries = useSidebarStore((s) => s.pageEntries);
+  const setActivePageId = useAppStore((s) => s.setActivePageId);
   const activePage = pageEntries.find((p) => p.id === activePageId);
+
+  // Build breadcrumb path
+  const breadcrumbs = [];
+  let current = activePage;
+  while (current) {
+    if (current.id !== activePageId) {
+      breadcrumbs.unshift(current);
+    }
+    const parentId = current.parentId;
+    current = parentId ? pageEntries.find((p) => p.id === parentId) : undefined;
+  }
 
   return (
     <div className={styles.pane}>
@@ -54,8 +66,17 @@ export function EditorPane() {
         <>
           <div className={styles.topBar}>
             <div className={styles.breadcrumbs}>
-              <span className={styles.breadcrumbItem}>Private</span>
-              <span className={styles.breadcrumbSeparator}>/</span>
+              {breadcrumbs.map((page) => (
+                <span key={page.id} className={styles.breadcrumbWrapper}>
+                  <button 
+                    className={styles.breadcrumbItem}
+                    onClick={() => setActivePageId(page.id)}
+                  >
+                    {page.title}
+                  </button>
+                  <span className={styles.breadcrumbSeparator}>/</span>
+                </span>
+              ))}
               <span className={styles.breadcrumbItemActive}>
                 {activePage?.title || 'Page'}
               </span>

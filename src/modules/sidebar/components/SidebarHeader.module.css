@@ -1,34 +1,68 @@
 .header {
-  padding: 16px 12px 12px;
+  padding: 20px 14px 16px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
+}
+
+.workspaceBrand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px;
+  margin-bottom: 8px;
+}
+
+.workspaceIcon {
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 12px;
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+}
+
+.workspaceName {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .searchBox {
   display: flex;
   align-items: center;
   width: 100%;
-  height: 34px;
+  height: 38px;
   background: var(--color-search-bg);
   border: 1px solid var(--color-search-border);
-  border-radius: 8px;
-  padding: 0 10px;
+  border-radius: 10px;
+  padding: 0 12px;
   color: var(--color-text-secondary);
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
-  transition: background var(--transition-fast);
+  transition: all var(--transition-fast);
   text-align: left;
 }
 
 .searchBox:hover {
   background: var(--color-item-hover);
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .searchIcon {
-  font-size: 16px;
-  margin-right: 8px;
-  margin-top: -2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 10px;
+  opacity: 0.7;
 }
 
 .searchPlaceholder {
@@ -36,24 +70,25 @@
 }
 
 .searchBadge {
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
   font-size: 11px;
-  padding: 2px 6px;
+  padding: 3px 7px;
   margin-left: 8px;
   color: var(--color-text-tertiary);
-  font-weight: 500;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .settingsRow {
   display: flex;
   align-items: center;
-  height: var(--item-height);
-  padding: 0 10px;
-  gap: 10px;
+  height: 40px;
+  padding: 0 12px;
+  gap: 12px;
   background: transparent;
   border: none;
-  border-radius: var(--item-radius);
+  border-radius: 10px;
   color: var(--color-text-secondary);
   font-size: 14px;
   cursor: pointer;
@@ -66,6 +101,6 @@
 }
 
 .settingsIcon {
-  font-size: 16px;
+  font-size: 18px;
   opacity: 0.7;
 }

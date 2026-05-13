@@ -19,18 +19,18 @@
 }
 
 .itemContainer.active {
-  background: var(--color-item-active);
+  background: var(--color-item-hover);
 }
 
 .toggle {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   background: transparent;
   border: none;
-  border-radius: 3px;
+  border-radius: 4px;
   color: var(--color-text-tertiary);
   cursor: pointer;
   transition: all var(--transition-fast);
@@ -40,6 +40,12 @@
 
 .toggle:hover {
   background: rgba(255, 255, 255, 0.08);
+  color: var(--color-text-primary);
+}
+
+.toggle svg {
+  width: 10px;
+  height: 10px;
 }
 
 .toggle.collapsed {
@@ -97,22 +103,28 @@
   opacity: 1;
 }
 
-.addButton, .menuButton {
+.addButton, .deleteButton {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   background: transparent;
   border: none;
   color: var(--color-text-tertiary);
   cursor: pointer;
   border-radius: 4px;
+  transition: all var(--transition-fast);
 }
 
-.addButton:hover, .menuButton:hover {
+.addButton:hover {
   background: rgba(255, 255, 255, 0.08);
   color: var(--color-text-primary);
+}
+
+.deleteButton:hover {
+  background: rgba(255, 68, 68, 0.15);
+  color: #ff4444;
 }
 
 .children {
