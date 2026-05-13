@@ -6,8 +6,12 @@ export function NewPageButton() {
   const setActivePageId = useAppStore((s) => s.setActivePageId);
 
   const handleCreate = async () => {
-    const page = await pagesService.createPage({ title: 'Untitled' });
-    setActivePageId(page.id);
+    try {
+      const page = await pagesService.createPage({ title: 'Untitled' });
+      setActivePageId(page.id);
+    } catch (error) {
+      console.error('Failed to create new page:', error);
+    }
   };
 
   return (

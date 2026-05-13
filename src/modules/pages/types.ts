@@ -1,9 +1,9 @@
-import type { BlockNode, Page, PageId, SectionId } from '@/modules/core-types';
+import type { BlockNode, Page, PageId } from '@/modules/core-types';
 
 export interface CreatePageOptions {
   title: string;
   templateId?: string;
-  sectionId?: SectionId | null;
+  parentId?: PageId | null;
 }
 
 export interface UpdatePageTitleOptions {
@@ -14,8 +14,9 @@ export interface UpdatePageTitleOptions {
 export interface PageEntry {
   id: PageId;
   title: string;
+  createdAt: number;
   updatedAt: number;
-  sectionId: SectionId | null;
+  parentId: PageId | null;
   displayOrder: number;
 }
 
@@ -26,7 +27,7 @@ export interface IPagesService {
   updatePageTitle(options: UpdatePageTitleOptions): Promise<Page>;
   listPages(): Promise<PageEntry[]>;
   listPageEntries(): Promise<PageEntry[]>;
-  assignToSection(pageId: PageId, sectionId: SectionId | null): Promise<void>;
+  movePage(pageId: PageId, parentId: PageId | null): Promise<void>;
   savePageContent(pageId: PageId, blocks: BlockNode[]): Promise<void>;
   loadPageContent(pageId: PageId): Promise<BlockNode[]>;
   onPagesChanged(callback: () => void): () => void;

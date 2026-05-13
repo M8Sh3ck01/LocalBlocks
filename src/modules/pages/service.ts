@@ -1,4 +1,4 @@
-import type { BlockNode, Page, PageId, SectionId, Template } from '@/modules/core-types';
+import type { BlockNode, Page, PageId, Template } from '@/modules/core-types';
 import type { IStorageService } from '@/modules/storage';
 import {
   PageNotFoundError,
@@ -39,7 +39,7 @@ class PagesService implements IPagesService {
       createdAt: now,
       updatedAt: now,
       blocks,
-      sectionId: options.sectionId ?? null,
+      parentId: options.parentId ?? null,
       displayOrder: 0,
     };
 
@@ -80,8 +80,8 @@ class PagesService implements IPagesService {
     return this.storage.listPageEntries();
   }
 
-  async assignToSection(pageId: PageId, sectionId: SectionId | null): Promise<void> {
-    await this.storage.assignPageToSection(pageId, sectionId);
+  async movePage(pageId: PageId, parentId: PageId | null): Promise<void> {
+    await this.storage.setPageParent(pageId, parentId);
     this.emitChanged();
   }
 

@@ -4,12 +4,12 @@ import { EditorPane } from '@/components/EditorPane';
 import { QuickSwitcher } from '@/modules/search/components/QuickSwitcher';
 import { useAppStore } from '@/stores/useAppStore';
 import { useSidebarStore } from '@/modules/sidebar/store';
-import { pagesService, sectionsService } from '@/lib/services';
+import { pagesService } from '@/lib/services';
 import './App.css';
 
 export default function App() {
   const isSidebarOpen = useAppStore((s) => s.isSidebarOpen);
-  const { setSections, setPageEntries, setLoading } = useSidebarStore();
+  const { setPageEntries, setLoading } = useSidebarStore();
 
   // Initial load and sync
   useEffect(() => {
@@ -18,13 +18,8 @@ export default function App() {
     async function init() {
       setLoading(true);
       try {
-        const [sections, entries] = await Promise.all([
-          sectionsService.listSections(),
-          pagesService.listPageEntries(),
-        ]);
-        
+        const entries = await pagesService.listPageEntries();
         if (!cancelled) {
-          setSections(sections);
           setPageEntries(entries);
         }
       } finally {
@@ -36,12 +31,8 @@ export default function App() {
 
     // Subscribe to changes
     const unsubscribe = pagesService.onPagesChanged(async () => {
-      const [sections, entries] = await Promise.all([
-        sectionsService.listSections(),
-        pagesService.listPageEntries(),
-      ]);
+      const entries = await pagesService.listPageEntries();
       if (!cancelled) {
-        setSections(sections);
         setPageEntries(entries);
       }
     });
@@ -50,7 +41,7 @@ export default function App() {
       cancelled = true;
       unsubscribe();
     };
-  }, [setSections, setPageEntries, setLoading]);
+  }, [setPageEntries, setLoading]);
 
   return (
     <main className="app-shell">

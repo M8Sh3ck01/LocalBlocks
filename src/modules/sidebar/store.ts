@@ -1,36 +1,32 @@
 import { create } from 'zustand';
-import type { Section, SectionId } from '@/modules/core-types';
+import type { PageId } from '@/modules/core-types';
 import type { PageEntry } from '@/modules/pages/types';
 
 interface SidebarStore {
-  sections: Section[];
   pageEntries: PageEntry[];
-  collapsedSections: Set<SectionId>;
+  collapsedPages: Set<PageId>;
   isLoading: boolean;
 
-  setSections: (sections: Section[]) => void;
   setPageEntries: (entries: PageEntry[]) => void;
-  toggleSectionCollapse: (sectionId: SectionId) => void;
+  togglePageCollapse: (pageId: PageId) => void;
   setLoading: (loading: boolean) => void;
 }
 
 export const useSidebarStore = create<SidebarStore>((set) => ({
-  sections: [],
   pageEntries: [],
-  collapsedSections: new Set(),
+  collapsedPages: new Set(),
   isLoading: false,
 
-  setSections: (sections) => set({ sections }),
   setPageEntries: (entries) => set({ pageEntries: entries }),
-  toggleSectionCollapse: (sectionId) =>
+  togglePageCollapse: (pageId) =>
     set((s) => {
-      const next = new Set(s.collapsedSections);
-      if (next.has(sectionId)) {
-        next.delete(sectionId);
+      const next = new Set(s.collapsedPages);
+      if (next.has(pageId)) {
+        next.delete(pageId);
       } else {
-        next.add(sectionId);
+        next.add(pageId);
       }
-      return { collapsedSections: next };
+      return { collapsedPages: next };
     }),
   setLoading: (loading) => set({ isLoading: loading }),
 }));

@@ -1,49 +1,32 @@
 import { useSidebarStore } from '../store';
-import { useAppStore } from '@/stores/useAppStore';
-import { SectionRow } from './SectionRow';
-import { PageItem } from './PageItem';
+import { PageItem } from '@/modules/sidebar/components/PageItem';
+import type { PageEntry } from '@/modules/pages/types';
+import type { PageId } from '@/modules/core-types';
 import styles from './WorkspaceTree.module.css';
 
-export function WorkspaceTree() {
-  const { sections, pageEntries, collapsedSections } = useSidebarStore();
-  const activePageId = useAppStore((s) => s.activePageId);
+export interface TreeNode extends PageEntry {
+  children: TreeNode[];
+}
 
-  const ungrouped = pageEntries.filter((p) => p.sectionId === null);
+function buildTree(entries: PageEntry[], parentId: PageId | null = null): TreeNode[] {
+  return entries
+    .filter((e) => e.parentId === parentId)
+    .sort((a, b) => a.displayOrder - b.displayOrder)
+    .map((e) => ({
+      ...e,
+      children: buildTree(entries, e.id),
+    }));
+}
+
+export function WorkspaceTree() {
+  const { pageEntries } = useSidebarStore();
+  const tree = buildTree(pageEntries);
 
   return (
     <nav className={styles.tree}>
       <span className={styles.workspaceLabel}>WORKSPACE</span>
-
-      {sections.map((section) => {
-        const pages = pageEntries.filter((p) => p.sectionId === section.id);
-        const isCollapsed = collapsedSections.has(section.id);
-
-        return (
-          <div key={section.id}>
-            <SectionRow section={section} isCollapsed={isCollapsed} />
-            {!isCollapsed && pages.map((page) => (
-              <PageItem
-                key={page.id}
-                entry={page}
-                isActive={page.id === activePageId}
-                indented
-              />
-            ))}
-          </div>
-        );
-      })}
-
-      {ungrouped.length > 0 && sections.length > 0 && (
-        <div className={styles.spacer} />
-      )}
-
-      {ungrouped.map((page) => (
-        <PageItem
-          key={page.id}
-          entry={page}
-          isActive={page.id === activePageId}
-          indented={false}
-        />
+      {tree.map((node) => (
+        <PageItem key={node.id} node={node} depth={0} />
       ))}
     </nav>
   );

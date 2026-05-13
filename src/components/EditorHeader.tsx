@@ -18,6 +18,12 @@ export function EditorHeader({ pageId }: Props) {
   useEffect(() => {
     if (entry) {
       setTitle(entry.title);
+      
+      // Auto-focus if it's a newly created "Untitled" page
+      if (entry.title === 'Untitled') {
+        inputRef.current?.focus();
+        inputRef.current?.select();
+      }
     }
   }, [pageId, entry]);
 

@@ -1,10 +1,15 @@
+.itemWrapper {
+  display: flex;
+  flex-direction: column;
+}
+
 .itemContainer {
   display: flex;
   align-items: center;
   height: var(--item-height);
-  padding: 0 8px;
+  padding-right: 8px;
   border-radius: var(--item-radius);
-  margin-bottom: 1px;
+  margin: 1px 4px;
   position: relative;
   transition: background var(--transition-fast);
 }
@@ -17,21 +22,33 @@
   background: var(--color-item-active);
 }
 
-.itemContainer.active::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 6px;
-  bottom: 6px;
-  width: 2px;
-  background: var(--color-item-active-border);
-  border-radius: 0 2px 2px 0;
-  box-shadow: 0 0 8px var(--color-item-active-border);
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  transform: rotate(90deg);
+  margin-right: 2px;
 }
 
-.itemContainer.indented {
-  margin-left: 12px;
-  width: calc(100% - 12px);
+.toggle:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.toggle.collapsed {
+  transform: rotate(0deg);
+}
+
+.toggle.hidden {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .item {
@@ -71,26 +88,34 @@
 .actions {
   display: flex;
   align-items: center;
+  gap: 2px;
   opacity: 0;
   transition: opacity var(--transition-fast);
 }
 
-.itemContainer:hover .actions,
-.itemContainer.active .actions {
+.itemContainer:hover .actions {
   opacity: 1;
 }
 
-.menuButton {
+.addButton, .menuButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
   background: transparent;
   border: none;
   color: var(--color-text-tertiary);
-  font-size: 14px;
-  padding: 4px;
   cursor: pointer;
   border-radius: 4px;
 }
 
-.menuButton:hover {
-  background: rgba(255, 255, 255, 0.1);
+.addButton:hover, .menuButton:hover {
+  background: rgba(255, 255, 255, 0.08);
   color: var(--color-text-primary);
+}
+
+.children {
+  display: flex;
+  flex-direction: column;
 }
