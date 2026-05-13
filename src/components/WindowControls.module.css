@@ -1,0 +1,32 @@
+.controls {
+  display: flex;
+  height: 100%;
+  align-items: stretch;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 100%;
+  background: transparent;
+  border: none;
+  color: var(--color-text-secondary);
+  cursor: default;
+  transition: all var(--transition-fast);
+}
+
+.button:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-text-primary);
+}
+
+.close:hover {
+  background: #e81123 !important;
+  color: white !important;
+}
+
+.button svg {
+  opacity: 0.8;
+}

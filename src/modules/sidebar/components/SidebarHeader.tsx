@@ -2,7 +2,7 @@ import styles from './SidebarHeader.module.css';
 
 export function SidebarHeader() {
   return (
-    <div className={styles.header}>
+    <div className={styles.header} data-tauri-drag-region>
       <div className={styles.workspaceBrand}>
         <span className={styles.workspaceName}>LocalBlocks</span>
       </div>

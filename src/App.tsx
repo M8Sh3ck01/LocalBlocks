@@ -45,14 +45,8 @@ export default function App() {
 
   return (
     <main className="app-shell">
-      {isSidebarOpen && (
-        <div className="sidebar-slot">
-          <Sidebar />
-        </div>
-      )}
-      <div className="editor-slot">
-        <EditorPane />
-      </div>
+      {isSidebarOpen && <Sidebar />}
+      <EditorPane />
       <QuickSwitcher />
     </main>
   );
