@@ -1,0 +1,23 @@
+.titleWrapper {
+  margin-bottom: 24px;
+  padding-left: 54px; /* Matches BlockNote side menu width */
+}
+
+.titleInput {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--font-app);
+  font-size: 40px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  padding: 0;
+  caret-color: var(--color-item-active-border);
+  line-height: 1.2;
+}
+
+.titleInput::placeholder {
+  color: var(--color-text-tertiary);
+  opacity: 0.2;
+}

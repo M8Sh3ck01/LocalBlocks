@@ -1,0 +1,25 @@
+.tree {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 8px;
+  scrollbar-width: none;
+}
+
+.tree::-webkit-scrollbar {
+  display: none;
+}
+
+.workspaceLabel {
+  display: block;
+  font-size: var(--font-size-section-label);
+  letter-spacing: 0.1em;
+  color: var(--color-section-label);
+  padding: 8px 8px 6px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.spacer {
+  height: 12px;
+}

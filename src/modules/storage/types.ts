@@ -1,4 +1,5 @@
-import type { Page, PageId, Template, MediaAsset } from '@/modules/core-types';
+import type { Page, PageId, Template, MediaAsset, Section, SectionId } from '@/modules/core-types';
+import type { PageEntry } from '@/modules/pages/types';
 import type { BlockNode } from '@/modules/core-types';
 
 export interface StorageConfig {
@@ -22,6 +23,19 @@ export interface IStorageService {
   updatePageBlocks(pageId: PageId, blocks: BlockNode[]): Promise<void>;
   deletePage(pageId: PageId): Promise<void>;
   listPages(): Promise<Page[]>;
+
+  // Section operations
+  createSection(section: Section): Promise<void>;
+  getSection(sectionId: SectionId): Promise<Section | null>;
+  updateSection(section: Section): Promise<void>;
+  deleteSection(sectionId: SectionId): Promise<void>;
+  listSections(): Promise<Section[]>;
+
+  // Updated page operations
+  listPageEntries(): Promise<PageEntry[]>;
+  assignPageToSection(pageId: PageId, sectionId: SectionId | null): Promise<void>;
+  updatePageDisplayOrder(pageId: PageId, displayOrder: number): Promise<void>;
+  updateSectionDisplayOrder(sectionId: SectionId, displayOrder: number): Promise<void>;
 
   createTemplate(template: Template): Promise<void>;
   getTemplate(templateId: string): Promise<Template | null>;

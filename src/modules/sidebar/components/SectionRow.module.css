@@ -1,0 +1,51 @@
+.sectionRow {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--item-height);
+  padding: 0 8px;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  border-radius: var(--item-radius);
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-align: left;
+}
+
+.sectionRow:hover {
+  background: var(--color-item-hover);
+  color: var(--color-text-primary);
+}
+
+.arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  transition: transform var(--transition-fast);
+  transform: rotate(90deg);
+  opacity: 0.5;
+}
+
+.arrow.collapsed {
+  transform: rotate(0deg);
+}
+
+.folderIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.6;
+}
+
+.name {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

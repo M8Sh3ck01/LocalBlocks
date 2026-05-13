@@ -4,6 +4,14 @@
 // ======== Identifiers ========
 export type BlockId = string;
 export type PageId = string;
+export type SectionId = string;
+
+export interface Section {
+  id: SectionId;
+  name: string;
+  createdAt: number;
+  displayOrder: number;
+}
 
 // ======== Inline Formatting ========
 export type TextFormatting = {
@@ -44,6 +52,8 @@ export interface Page {
   createdAt: number;
   updatedAt: number;
   blocks: BlockNode[];
+  sectionId: SectionId | null;
+  displayOrder: number;
 }
 
 export interface Template {

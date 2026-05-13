@@ -1,4 +1,5 @@
-import type { BlockNode, MediaAsset, Page, PageId, Template } from '@/modules/core-types';
+import type { BlockNode, MediaAsset, Page, PageId, Section, SectionId, Template } from '@/modules/core-types';
+import type { PageEntry } from '@/modules/pages/types';
 import {
   FileOperationError,
   PageNotFoundError,
@@ -16,6 +17,8 @@ type PageRow = {
   created_at: number;
   updated_at: number;
   content_json: string;
+  section_id: string | null;
+  display_order: number;
 };
 
 type TemplateRow = {
@@ -34,6 +37,21 @@ type AssetRow = {
   relative_path: string;
   size_bytes: number;
   created_at: number;
+};
+
+type SectionRow = {
+  id: string;
+  name: string;
+  display_order: number;
+  created_at: number;
+};
+
+type PageEntryRow = {
+  id: string;
+  title: string;
+  updated_at: number;
+  section_id: string | null;
+  display_order: number;
 };
 
 const DEFAULT_DATABASE_URL = 'sqlite:localblocks.db';
@@ -66,6 +84,12 @@ const schemaStatements = [
     key TEXT PRIMARY KEY,
     value_json TEXT NOT NULL,
     updated_at INTEGER NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS sections (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    display_order INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL
   )`,
   'PRAGMA journal_mode = WAL',
 ];
@@ -105,9 +129,17 @@ class SqlStorageService implements IStorageService {
   async createPage(page: Page): Promise<void> {
     const db = await this.db();
     await db.execute(
-      `INSERT INTO pages (id, title, created_at, updated_at, content_json)
-       VALUES ($1, $2, $3, $4, $5)`,
-      [page.id, page.title, page.createdAt, page.updatedAt, serializeBlocks(page.blocks)],
+      `INSERT INTO pages (id, title, created_at, updated_at, content_json, section_id, display_order)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [
+        page.id,
+        page.title,
+        page.createdAt,
+        page.updatedAt,
+        serializeBlocks(page.blocks),
+        page.sectionId,
+        page.displayOrder,
+      ],
     );
   }
 
@@ -123,9 +155,17 @@ class SqlStorageService implements IStorageService {
 
     await db.execute(
       `UPDATE pages
-       SET title = $1, created_at = $2, updated_at = $3, content_json = $4
-       WHERE id = $5`,
-      [page.title, page.createdAt, page.updatedAt, serializeBlocks(page.blocks), page.id],
+       SET title = $1, created_at = $2, updated_at = $3, content_json = $4, section_id = $5, display_order = $6
+       WHERE id = $7`,
+      [
+        page.title,
+        page.createdAt,
+        page.updatedAt,
+        serializeBlocks(page.blocks),
+        page.sectionId,
+        page.displayOrder,
+        page.id,
+      ],
     );
   }
 
@@ -148,6 +188,65 @@ class SqlStorageService implements IStorageService {
   async listPages(): Promise<Page[]> {
     const rows = await this.selectPages('SELECT * FROM pages ORDER BY updated_at DESC');
     return rows.map(pageFromRow);
+  }
+
+  // Section operations
+  async createSection(section: Section): Promise<void> {
+    const db = await this.db();
+    await db.execute(
+      'INSERT INTO sections (id, name, display_order, created_at) VALUES ($1, $2, $3, $4)',
+      [section.id, section.name, section.displayOrder, section.createdAt],
+    );
+  }
+
+  async getSection(sectionId: SectionId): Promise<Section | null> {
+    const db = await this.db();
+    const rows = await db.select<SectionRow[]>('SELECT * FROM sections WHERE id = $1', [sectionId]);
+    return rows[0] ? sectionFromRow(rows[0]) : null;
+  }
+
+  async updateSection(section: Section): Promise<void> {
+    const db = await this.db();
+    await db.execute(
+      'UPDATE sections SET name = $1, display_order = $2 WHERE id = $3',
+      [section.name, section.displayOrder, section.id],
+    );
+  }
+
+  async deleteSection(sectionId: SectionId): Promise<void> {
+    const db = await this.db();
+    // Due to ON DELETE SET NULL migration, pages will automatically be ungrouped
+    await db.execute('DELETE FROM sections WHERE id = $1', [sectionId]);
+  }
+
+  async listSections(): Promise<Section[]> {
+    const db = await this.db();
+    const rows = await db.select<SectionRow[]>('SELECT * FROM sections ORDER BY display_order ASC, created_at ASC');
+    return rows.map(sectionFromRow);
+  }
+
+  // Updated page operations
+  async listPageEntries(): Promise<PageEntry[]> {
+    const db = await this.db();
+    const rows = await db.select<PageEntryRow[]>(
+      'SELECT id, title, updated_at, section_id, display_order FROM pages ORDER BY display_order ASC, updated_at DESC',
+    );
+    return rows.map(pageEntryFromRow);
+  }
+
+  async assignPageToSection(pageId: PageId, sectionId: SectionId | null): Promise<void> {
+    const db = await this.db();
+    await db.execute('UPDATE pages SET section_id = $1 WHERE id = $2', [sectionId, pageId]);
+  }
+
+  async updatePageDisplayOrder(pageId: PageId, displayOrder: number): Promise<void> {
+    const db = await this.db();
+    await db.execute('UPDATE pages SET display_order = $1 WHERE id = $2', [displayOrder, pageId]);
+  }
+
+  async updateSectionDisplayOrder(sectionId: SectionId, displayOrder: number): Promise<void> {
+    const db = await this.db();
+    await db.execute('UPDATE sections SET display_order = $1 WHERE id = $2', [displayOrder, sectionId]);
   }
 
   async createTemplate(template: Template): Promise<void> {
@@ -227,9 +326,23 @@ class SqlStorageService implements IStorageService {
   private async db(): Promise<SqliteDatabaseAdapter> {
     if (!this.dbPromise) {
       this.dbPromise = this.loadDatabase().then(async (db) => {
+        // Initial schema
         for (const statement of schemaStatements) {
           await db.execute(statement);
         }
+
+        // Migration: Add columns to pages if they don't exist
+        const columns = await db.select<{ name: string }[]>('PRAGMA table_info(pages)');
+        const hasSectionId = columns.some((c) => c.name === 'section_id');
+        const hasDisplayOrder = columns.some((c) => c.name === 'display_order');
+
+        if (!hasSectionId) {
+          await db.execute('ALTER TABLE pages ADD COLUMN section_id TEXT REFERENCES sections(id) ON DELETE SET NULL');
+        }
+        if (!hasDisplayOrder) {
+          await db.execute('ALTER TABLE pages ADD COLUMN display_order INTEGER NOT NULL DEFAULT 0');
+        }
+
         return db;
       });
     }
@@ -255,6 +368,7 @@ class SqlStorageService implements IStorageService {
 
 class MemoryStorageService implements IStorageService {
   private readonly pages = new Map<PageId, Page>();
+  private readonly sections = new Map<SectionId, Section>();
   private readonly templates = new Map<string, Template>();
   private readonly assets = new Map<string, MediaAsset>();
 
@@ -288,6 +402,61 @@ class MemoryStorageService implements IStorageService {
     return [...this.pages.values()]
       .sort((a, b) => b.updatedAt - a.updatedAt)
       .map(clonePage);
+  }
+
+  async createSection(section: Section): Promise<void> {
+    this.sections.set(section.id, { ...section });
+  }
+
+  async getSection(sectionId: SectionId): Promise<Section | null> {
+    const section = this.sections.get(sectionId);
+    return section ? { ...section } : null;
+  }
+
+  async updateSection(section: Section): Promise<void> {
+    this.sections.set(section.id, { ...section });
+  }
+
+  async deleteSection(sectionId: SectionId): Promise<void> {
+    this.sections.delete(sectionId);
+    // Ungroup pages
+    for (const page of this.pages.values()) {
+      if (page.sectionId === sectionId) {
+        page.sectionId = null;
+      }
+    }
+  }
+
+  async listSections(): Promise<Section[]> {
+    return [...this.sections.values()]
+      .sort((a, b) => (a.displayOrder - b.displayOrder) || (a.createdAt - b.createdAt));
+  }
+
+  async listPageEntries(): Promise<PageEntry[]> {
+    return [...this.pages.values()]
+      .sort((a, b) => (a.displayOrder - b.displayOrder) || (b.updatedAt - a.updatedAt))
+      .map((p) => ({
+        id: p.id,
+        title: p.title,
+        updatedAt: p.updatedAt,
+        sectionId: p.sectionId,
+        displayOrder: p.displayOrder,
+      }));
+  }
+
+  async assignPageToSection(pageId: PageId, sectionId: SectionId | null): Promise<void> {
+    const page = this.pages.get(pageId);
+    if (page) page.sectionId = sectionId;
+  }
+
+  async updatePageDisplayOrder(pageId: PageId, displayOrder: number): Promise<void> {
+    const page = this.pages.get(pageId);
+    if (page) page.displayOrder = displayOrder;
+  }
+
+  async updateSectionDisplayOrder(sectionId: SectionId, displayOrder: number): Promise<void> {
+    const section = this.sections.get(sectionId);
+    if (section) section.displayOrder = displayOrder;
   }
 
   async createTemplate(template: Template): Promise<void> {
@@ -365,6 +534,27 @@ function pageFromRow(row: PageRow): Page {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     blocks: parseBlocks(row.content_json, `page ${row.id}`),
+    sectionId: row.section_id,
+    displayOrder: row.display_order,
+  };
+}
+
+function pageEntryFromRow(row: PageEntryRow): PageEntry {
+  return {
+    id: row.id,
+    title: row.title,
+    updatedAt: row.updated_at,
+    sectionId: row.section_id,
+    displayOrder: row.display_order,
+  };
+}
+
+function sectionFromRow(row: SectionRow): Section {
+  return {
+    id: row.id,
+    name: row.name,
+    displayOrder: row.display_order,
+    createdAt: row.created_at,
   };
 }
 

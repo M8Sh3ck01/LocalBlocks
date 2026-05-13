@@ -1,0 +1,67 @@
+:root {
+  /* App surfaces */
+  --color-app-bg: #121212;
+  --color-app-bg-gradient: none;
+
+  /* Sidebar */
+  --color-sidebar-bg: #191919;
+  --color-sidebar-border: rgba(255, 255, 255, 0.04);
+  --color-sidebar-blur: none;
+
+  /* Interactive states */
+  --color-item-hover: rgba(255, 255, 255, 0.05);
+  --color-item-active: rgba(80, 100, 220, 0.25);
+  --color-item-active-border: rgba(110, 130, 255, 0.7);
+
+  /* Text */
+  --color-text-primary: rgba(255, 255, 255, 0.88);
+  --color-text-secondary: rgba(255, 255, 255, 0.45);
+  --color-text-tertiary: rgba(255, 255, 255, 0.25);
+  --color-text-active: rgba(255, 255, 255, 0.95);
+
+  /* Section labels */
+  --color-section-label: rgba(255, 255, 255, 0.28);
+
+  /* Borders */
+  --color-divider: rgba(255, 255, 255, 0.07);
+
+  /* Search */
+  --color-search-bg: rgba(255, 255, 255, 0.06);
+  --color-search-border: rgba(255, 255, 255, 0.09);
+
+  /* Typography */
+  --font-app: 'Plus Jakarta Sans', sans-serif;
+  --font-size-ui: 13px;
+  --font-size-ui-md: 14px;
+  --font-size-section-label: 10px;
+  --font-size-title: 2rem;
+
+  /* Layout */
+  --sidebar-width: 268px;
+  --sidebar-radius: 14px;
+  --item-height: 32px;
+  --item-radius: 7px;
+
+  /* Transitions */
+  --transition-fast: 120ms ease;
+  --transition-medium: 200ms ease;
+}
+
+* {
+  font-family: var(--font-app);
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--color-app-bg);
+  margin: 0;
+  overflow: hidden;
+  height: 100vh;
+  color: var(--color-text-primary);
+  /* A very subtle gradient is fine but keep it barely visible */
+  background-image: radial-gradient(
+    ellipse at 15% 50%,
+    rgba(255, 255, 255, 0.015) 0%,
+    transparent 60%
+  );
+}

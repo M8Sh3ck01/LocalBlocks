@@ -1,0 +1,96 @@
+.itemContainer {
+  display: flex;
+  align-items: center;
+  height: var(--item-height);
+  padding: 0 8px;
+  border-radius: var(--item-radius);
+  margin-bottom: 1px;
+  position: relative;
+  transition: background var(--transition-fast);
+}
+
+.itemContainer:hover {
+  background: var(--color-item-hover);
+}
+
+.itemContainer.active {
+  background: var(--color-item-active);
+}
+
+.itemContainer.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: var(--color-item-active-border);
+  border-radius: 0 2px 2px 0;
+  box-shadow: 0 0 8px var(--color-item-active-border);
+}
+
+.itemContainer.indented {
+  margin-left: 12px;
+  width: calc(100% - 12px);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  height: 100%;
+  background: transparent;
+  border: none;
+  gap: 8px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+  min-width: 0;
+}
+
+.itemContainer.active .item {
+  color: var(--color-text-active);
+  font-weight: 500;
+}
+
+.fileIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.6;
+}
+
+.title {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.itemContainer:hover .actions,
+.itemContainer.active .actions {
+  opacity: 1;
+}
+
+.menuButton {
+  background: transparent;
+  border: none;
+  color: var(--color-text-tertiary);
+  font-size: 14px;
+  padding: 4px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.menuButton:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--color-text-primary);
+}

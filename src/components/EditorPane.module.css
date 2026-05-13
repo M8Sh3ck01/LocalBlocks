@@ -1,0 +1,49 @@
+.pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--color-app-bg);
+  position: relative;
+  overflow: hidden;
+}
+
+.topBar {
+  height: 45px;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  flex-shrink: 0;
+}
+
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.breadcrumbSeparator {
+  opacity: 0.3;
+}
+
+.breadcrumbItem:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+  padding: 2px 4px;
+  margin: 0 -4px;
+  cursor: pointer;
+}
+
+.editorArea {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.editorContent {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 60px 40px 120px;
+}

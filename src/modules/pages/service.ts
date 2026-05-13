@@ -1,4 +1,4 @@
-import type { BlockNode, Page, PageId, Template } from '@/modules/core-types';
+import type { BlockNode, Page, PageId, SectionId, Template } from '@/modules/core-types';
 import type { IStorageService } from '@/modules/storage';
 import {
   PageNotFoundError,
@@ -39,6 +39,8 @@ class PagesService implements IPagesService {
       createdAt: now,
       updatedAt: now,
       blocks,
+      sectionId: options.sectionId ?? null,
+      displayOrder: 0,
     };
 
     await this.storage.createPage(page);
@@ -71,12 +73,16 @@ class PagesService implements IPagesService {
   }
 
   async listPages(): Promise<PageEntry[]> {
-    const pages = await this.storage.listPages();
-    return pages.map((page) => ({
-      id: page.id,
-      title: page.title,
-      updatedAt: page.updatedAt,
-    }));
+    return this.storage.listPageEntries();
+  }
+
+  async listPageEntries(): Promise<PageEntry[]> {
+    return this.storage.listPageEntries();
+  }
+
+  async assignToSection(pageId: PageId, sectionId: SectionId | null): Promise<void> {
+    await this.storage.assignPageToSection(pageId, sectionId);
+    this.emitChanged();
   }
 
   async savePageContent(pageId: PageId, blocks: BlockNode[]): Promise<void> {
