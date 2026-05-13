@@ -37,8 +37,8 @@ export default function App() {
       // Ctrl + N: New Page
       if (e.ctrlKey && e.key === 'n') {
         e.preventDefault();
-        const newPageId = await pagesService.createPage('Untitled');
-        setActivePageId(newPageId);
+        const page = await pagesService.createPage({ title: 'Untitled' });
+        setActivePageId(page.id);
       }
       // Ctrl + K: Search
       if (e.ctrlKey && e.key === 'k') {
