@@ -47,6 +47,9 @@ export function PageItem({ node, depth }: Props) {
     e.stopPropagation();
     if (window.confirm(`Delete "${node.title}" and all its subpages?`)) {
       await pagesService.deletePage(node.id);
+      if (isActive) {
+        setActivePageId(null);
+      }
     }
   };
 

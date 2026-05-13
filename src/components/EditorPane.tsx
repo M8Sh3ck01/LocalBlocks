@@ -7,6 +7,7 @@ import { EditorView } from '@/modules/editor-core/EditorView';
 import type { IEditorAPI } from '@/modules/editor-core/types';
 import type { BlockNode } from '@/modules/core-types';
 import { SparkleButton } from '@/components/SparkleButton';
+import { EmptyStateDashboard } from '@/components/EmptyStateDashboard';
 import { WindowControls } from '@/components/WindowControls';
 import styles from './EditorPane.module.css';
 
@@ -97,9 +98,7 @@ export function EditorPane() {
           </div>
         </div>
       ) : (
-        <div className={styles.emptyState}>
-          <p>Select a page or create a new one to start writing</p>
-        </div>
+        <EmptyStateDashboard />
       )}
       <SparkleButton />
     </div>
